@@ -14,7 +14,7 @@ public class RateLimiterService {
 
   private final StringRedisTemplate stringRedisTemplate;
 
-  public static final Duration EXPIRE_TIME = Duration.ofSeconds(10);
+  public static final Duration EXPIRE_TIME = Duration.ofSeconds(1);
 
   public static final long MAX_REQUESTS = 10L;
 
