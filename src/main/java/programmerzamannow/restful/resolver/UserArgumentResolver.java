@@ -13,6 +13,7 @@ import org.springframework.web.method.support.ModelAndViewContainer;
 import org.springframework.web.server.ResponseStatusException;
 import programmerzamannow.restful.entity.User;
 import programmerzamannow.restful.repository.UserRepository;
+import programmerzamannow.restful.service.RateLimiterService;
 
 @Component
 @Slf4j
@@ -20,6 +21,9 @@ public class UserArgumentResolver implements HandlerMethodArgumentResolver {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private RateLimiterService rateLimiterService;
 
     @Override
     public boolean supportsParameter(MethodParameter parameter) {
@@ -43,6 +47,10 @@ public class UserArgumentResolver implements HandlerMethodArgumentResolver {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unauthorized");
         }
 
-        return user;
+        if(rateLimiterService.isAllowed(user)){
+          return user;
+        }
+
+        throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Too many requests");
     }
 }
